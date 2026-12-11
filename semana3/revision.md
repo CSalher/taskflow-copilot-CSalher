@@ -1,10 +1,10 @@
 # Copilot CLI Session
 
 > [!NOTE]
-> - **Session ID:** `538db664-de0c-4680-98e9-d749be0ee21e`  
-> - **Started:** 10/12/2026, 11:55:19 p.m.  
-> - **Duration:** 35s  
-> - **Exported:** 10/12/2026, 11:55:55 p.m.  
+> - **Session ID:** `711cc44b-b1f5-4dd2-a11e-83b0028a02ac`  
+> - **Started:** 11/12/2026, 12:24:08 a.m.  
+> - **Duration:** 29s  
+> - **Exported:** 11/12/2026, 12:24:38 a.m.  
 
 ---
 
@@ -20,11 +20,53 @@ MCP servers: 2 still pending (taskflow, playwright). Open /mcp for details.
 
 ### User
 
-Revisa semana3/proyecto-final.diff contra la especificación specs/search.md.
+Revisa semana3/proyecto-final.diff contra la especificación specs/\<feature>.md.
 
 ---
 
 <sub>6s</sub>
+
+### `glob`
+
+**semana3/proyecto-final.diff**
+
+`"semana3/proyecto-final.diff"`
+
+```
+C:\Users\nbaku\taskflow-copilot-CSalher\semana3\proyecto-final.diff
+
+[cost: 0% used · $0.30 left]
+```
+
+
+---
+
+<sub>6s</sub>
+
+### `glob`
+
+**specs/\*.md**
+
+`"specs/*.md"`
+
+<details>
+<summary>5 matches</summary>
+
+```
+C:\Users\nbaku\taskflow-copilot-CSalher\specs\unassigned.md
+C:\Users\nbaku\taskflow-copilot-CSalher\specs\summary.md
+C:\Users\nbaku\taskflow-copilot-CSalher\specs\search.md
+C:\Users\nbaku\taskflow-copilot-CSalher\specs\overdue.md
+
+[cost: 0% used · $0.30 left]
+```
+
+</details>
+
+
+---
+
+<sub>9s</sub>
 
 ### `view`
 
@@ -243,7 +285,166 @@ index 0000000..a4e0fd7
 
 ---
 
-<sub>6s</sub>
+<sub>9s</sub>
+
+### `view`
+
+**view the file at C:\\Users\\nbaku\\taskflow-copilot-CSalher\\specs\\unassigned.md.**
+
+`C:\Users\nbaku\taskflow-copilot-CSalher\specs\unassigned.md`
+
+<details>
+<summary>39 lines</summary>
+
+```
+# Especificación — `GET /tasks/unassigned`
+
+## Qué
+
+Un endpoint que lista las tareas sin responsable de todos los proyectos, para repartirlas.
+
+## Reglas
+
+1. Una tarea está sin responsable si `assigneeId` es `null`. La regla ya existe como predicado:
+   `ReportService.SIN_ASIGNAR`. Úsalo; no escribas otra vez `t.getAssigneeId() == null`.
+2. Entran tareas en cualquier estado (`TODO`, `IN_PROGRESS` o `DONE`): la regla es solo el responsable.
+3. Orden: por `dueDate` ascendente, con las que no tienen fecha al final. Es exactamente
+   `TaskOrders.POR_FECHA`: úsalo.
+4. Respuesta: `200` con una lista de `TaskResponse` (vía `TaskMapper.aResponse`). Si no hay tareas sin
+   responsable, `200` con `[]`.
+5. Seguridad: igual que el resto de `/tasks` (sin token → `401`). No cambies `SecurityConfig`.
+
+## Dónde
+
+- Método nuevo en `TaskService`: `public List<Task> sinResponsable()`. No lo confundas con
+  `ReportService.sinAsignar()`, que devuelve un conteo (`long`) y no se toca.
+- Endpoint nuevo en `TaskController`: `@GetMapping("/tasks/unassigned")`, junto a `GET /tasks/overdue`.
+  Spring elige la ruta literal `/tasks/unassigned` antes que la plantilla `/tasks/{id}` sin importar
+  en qué orden estén declarados los métodos: **no escribas comentarios sobre el orden de declaración**.
+
+## Tests que deben existir al terminar
+
+- Unit en `TaskServiceTest`, dentro de un `@Nested` llamado `SinResponsable`:
+  - con el repositorio devolviendo, **en este orden**, una tarea sin responsable con fecha en 10 días,
+    una con responsable, una sin responsable sin fecha y una sin responsable con fecha en 2 días,
+    `sinResponsable()` devuelve exactamente las tres sin responsable en el orden: la de 2 días, la de
+    10 días y la sin fecha. Compara los ids en orden (`assertEquals(List.of(...), ids)`).
+    Este test tiene que **fallar** si alguien quita el `.sorted(...)` del servicio.
+  - con el repositorio devolviendo solo tareas con responsable, devuelve una lista vacía.
+- Slice en `TaskControllerTest`: `GET /tasks/unassigned` responde `200` y el JSON trae el `id` y el
+  `assigneeId` (`null`) de lo que devuelve `taskService.sinResponsable()`. **No pruebes el orden en el
+  slice**: ahí la lista la inventa el mock, así que el orden solo se prueba en el unit.
+
+## Resultado esperado con la semilla
+
+Con la app arrancada con el perfil `h2`, `GET /tasks/unassigned` devuelve dos tareas, en este orden:
+la `4` («Escribir tests MockMvc», vence en 7 días) y la `6` («Publicar en la tienda», vence en 10 días).
+
+## Restricciones
+
+- No modifiques ningún test existente.
+- No toques archivos fuera de `TaskService.java`, `TaskController.java`, `TaskServiceTest.java` y
+  `TaskControllerTest.java`.
+- No escribas comentarios que afirmen algo que no verificaste.
+- Al terminar, `mvn -q test` tiene que pasar completo.
+
+
+[cost: 0% used · $0.30 left]
+```
+
+</details>
+
+
+---
+
+<sub>9s</sub>
+
+### `view`
+
+**view the file at C:\\Users\\nbaku\\taskflow-copilot-CSalher\\specs\\summary.md.**
+
+`C:\Users\nbaku\taskflow-copilot-CSalher\specs\summary.md`
+
+<details>
+<summary>53 lines</summary>
+
+````
+## Qué se pide
+
+Un endpoint nuevo, `GET /projects/{id}/summary`, que resume un proyecto: **cuántas tareas tiene en
+cada estado y cuántas están vencidas**. Sirve para pintar un tablero sin descargar todas las tareas del
+proyecto. Pide el token de `POST /auth/login`, como todo lo que no es público.
+
+## Respuesta 200
+
+```json
+{
+  "projectId": 2,
+  "projectName": "App Móvil",
+  "totalTasks": 4,
+  "byStatus": { "TODO": 1, "IN_PROGRESS": 2, "DONE": 1 },
+  "overdue": 1
+}
+```
+
+| Campo | Tipo | Qué es |
+|---|---|---|
+| `projectId` | número | el `id` del proyecto pedido |
+| `projectName` | texto | el `name` del proyecto |
+| `totalTasks` | número | cuántas tareas tiene el proyecto |
+| `byStatus` | objeto | una clave por cada valor de `TaskStatus` (`TODO`, `IN_PROGRESS`, `DONE`), **siempre las tres**, aunque valgan 0 |
+| `overdue` | número | cuántas tareas del proyecto cumplen `Task.estaVencida()` |
+
+## Reglas
+
+1. **Vencida** es exactamente lo que ya dice `Task.estaVencida()`: tiene fecha límite, la fecha ya pasó y
+   el estado no es `DONE`. Se reutiliza ese método; no se reescribe la regla en el servicio.
+2. Un proyecto **sin tareas** responde 200 con `totalTasks` 0, las tres claves de `byStatus` en 0 y `overdue` 0.
+3. Un proyecto **que no existe** responde **404** con el `ErrorResponse` uniforme de siempre
+   (`ProjectNotFoundException`, igual que `GET /projects/{id}`).
+4. **Sin token** responde **401**, como todo lo que no es público.
+5. Cualquier usuario autenticado puede pedir el resumen de cualquier proyecto (igual que `GET /projects/{id}/tasks`).
+
+## Resultado esperado con la semilla del perfil `h2`
+
+| Petición | `totalTasks` | `byStatus` | `overdue` |
+|---|---|---|---|
+| `GET /projects/1/summary` | 5 | `TODO` 3 · `IN_PROGRESS` 1 · `DONE` 1 | 0 (la tarea 2 tiene fecha pasada, pero está `DONE`) |
+| `GET /projects/2/summary` | 4 | `TODO` 1 · `IN_PROGRESS` 2 · `DONE` 1 | 1 (la tarea 7) |
+| `GET /projects/3/summary` | 0 | `TODO` 0 · `IN_PROGRESS` 0 · `DONE` 0 | 0 |
+| `GET /projects/99/summary` | — | — | 404 |
+
+Si antes de probar creaste tareas en un proyecto (por la UI o con el servidor MCP), `totalTasks` y
+`TODO` de ese proyecto suben en la misma cantidad. Al reiniciar la app con el perfil `h2` vuelven a
+ser los de la tabla.
+
+## Cómo se construye (convenciones de TaskFlow)
+
+- DTO de salida: un `record` en `com.taskflow.dto`, `ProjectSummaryResponse`.
+- La lógica de conteo va en el servicio (`ProjectService`), no en el controller.
+- El controller solo traduce HTTP: busca el proyecto (404 si no existe) y delega.
+- Tests:
+  - **unit** del servicio con Mockito: un proyecto con tareas en los tres estados y una vencida; un proyecto sin tareas.
+  - **slice** `@WebMvcTest` del controller: 200 con el JSON de arriba y 404 con un proyecto inexistente.
+- `mvn -q test` en verde al terminar, sin modificar tests existentes.
+
+## Criterios de aceptación
+
+- [ ] `GET /projects/2/summary` con el token de `ana` devuelve el JSON del ejemplo.
+- [ ] `GET /projects/3/summary` devuelve ceros en los cinco números.
+- [ ] `GET /projects/99/summary` devuelve 404.
+- [ ] `mvn -q test` en verde: los tests de antes más los nuevos.
+
+
+[cost: 0% used · $0.30 left]
+````
+
+</details>
+
+
+---
+
+<sub>9s</sub>
 
 ### `view`
 
@@ -351,7 +552,70 @@ no el agente: no cuentan contra esta restricción.
 
 ---
 
-<sub>10s</sub>
+<sub>9s</sub>
+
+### `view`
+
+**view the file at C:\\Users\\nbaku\\taskflow-copilot-CSalher\\specs\\overdue.md.**
+
+`C:\Users\nbaku\taskflow-copilot-CSalher\specs\overdue.md`
+
+<details>
+<summary>30 lines</summary>
+
+```
+# Especificación — `GET /tasks/overdue`
+
+## Qué
+
+Un endpoint que lista las tareas vencidas de todos los proyectos, para ver de un vistazo qué se
+atrasó sin revisar proyecto por proyecto.
+
+## Reglas
+
+1. Una tarea está vencida si `Task.estaVencida()` devuelve `true` (ya existe: tiene `dueDate`, la
+   fecha ya pasó y el estado no es `DONE`). No reimplementes la regla: úsala.
+2. Orden: por `dueDate` ascendente (la más vencida primero). Usa el comparador que ya existe,
+   `TaskOrders.POR_FECHA`.
+3. Respuesta: `200` con una lista de `TaskResponse` (el mismo DTO que `GET /tasks`, vía
+   `TaskMapper.aResponse`). Si no hay vencidas, `200` con `[]`.
+4. Seguridad: igual que el resto de `/tasks` (sin token → `401`). No cambies `SecurityConfig`.
+
+## Dónde
+
+- Método nuevo en `TaskService`: `public List<Task> vencidas()`.
+- Endpoint nuevo en `TaskController`: `@GetMapping("/tasks/overdue")`. Spring la elige antes que `GET /tasks/{id}` sin importar el orden de declaración: no escribas comentarios sobre ese orden (hoy `GET /tasks/overdue` responde `400` con «El
+  parámetro 'id' tiene un valor ilegible»).
+
+## Tests que deben existir al terminar
+
+- Unit en `TaskServiceTest`: devuelve solo vencidas y en orden; una tarea `DONE` con fecha pasada NO
+  aparece; una sin `dueDate` NO aparece.
+- Slice en `TaskControllerTest`: `GET /tasks/overdue` responde `200` y el JSON trae el id y el title de las tareas que devuelve el servicio (el orden se prueba en el unit).
+
+## Resultado esperado con la semilla
+
+Con la app arrancada con el perfil `h2`, `GET /tasks/overdue` devuelve una sola tarea: la `7`
+(«Corregir bug de fechas», `IN_PROGRESS`, vencida ayer). Las tareas `2` y `8` también tienen fecha
+pasada, pero están `DONE`.
+
+## Restricciones
+
+- No modifiques ningún test existente.
+- No toques archivos fuera de `TaskService.java`, `TaskController.java`, `TaskServiceTest.java` y
+  `TaskControllerTest.java`.
+- Al terminar, `mvn -q test` tiene que pasar completo.
+
+
+[cost: 0% used · $0.30 left]
+```
+
+</details>
+
+
+---
+
+<sub>12s</sub>
 
 ### `view`
 
@@ -526,7 +790,7 @@ public class TaskController {
 }
 
 
-[cost: 0% used · $0.30 left]
+[cost: 1% used · $0.30 left]
 ```
 
 </details>
@@ -534,7 +798,7 @@ public class TaskController {
 
 ---
 
-<sub>10s</sub>
+<sub>12s</sub>
 
 ### `view`
 
@@ -701,7 +965,7 @@ public class TaskService {
 }
 
 
-[cost: 0% used · $0.30 left]
+[cost: 1% used · $0.30 left]
 ```
 
 </details>
@@ -709,7 +973,7 @@ public class TaskService {
 
 ---
 
-<sub>10s</sub>
+<sub>12s</sub>
 
 ### `view`
 
@@ -795,7 +1059,7 @@ class BusquedaTareasControllerTest {
 }
 
 
-[cost: 0% used · $0.30 left]
+[cost: 1% used · $0.30 left]
 ```
 
 </details>
@@ -803,7 +1067,7 @@ class BusquedaTareasControllerTest {
 
 ---
 
-<sub>10s</sub>
+<sub>12s</sub>
 
 ### `view`
 
@@ -889,7 +1153,7 @@ class BusquedaTareasServiceTest {
 }
 
 
-[cost: 0% used · $0.30 left]
+[cost: 1% used · $0.30 left]
 ```
 
 </details>
@@ -897,364 +1161,155 @@ class BusquedaTareasServiceTest {
 
 ---
 
-<sub>10s</sub>
+<sub>12s</sub>
 
 ### `rg`
 
-**findByTitleContainingIgnoreCase|POR\_TITULO|TaskValidationException|class GlobalExceptionHandler|class TaskRepository|class TaskControllerTest|SecurityFilterChain**
+**buscarPorTitulo|POR\_TITULO|findByTitleContainingIgnoreCase|class TaskController|@GetMapping\\("/tasks/\\{id\\}"**
 
-`"findByTitleContainingIgnoreCase|POR_TITULO|TaskValidationException|class GlobalExceptionHandler|class TaskRepository|class TaskControllerTest|SecurityFilterChain" (src)`
+`"buscarPorTitulo|POR_TITULO|findByTitleContainingIgnoreCase|class TaskController|@GetMapping\("/tasks/\{id\}"" in *.java (src)`
 
 <details>
 <summary>128 matches</summary>
 
 ```
-[grep content: 105 matches across 23 file(s) under C:/Users/nbaku/taskflow-copilot-CSalher/src; delimited groups]
+[grep content: 37 matches across 10 file(s) under C:/Users/nbaku/taskflow-copilot-CSalher/src; delimited groups]
 
-test/java/com/taskflow/unit/ProjectSummaryServiceTest.java (2 match(es)):
-  4: import com.taskflow.exception.TaskValidationException;
-  69:         } catch (TaskValidationException e) {
+test/java/com/taskflow/slice/BusquedaTareasControllerTest.java (2 match(es)):
+  41-     @Test
+  42-     void buscarTareas_conCoincidencias_devuelve200ConIdsYTitulosEnOrden() throws Exception {
+  43:         when(taskService.buscarPorTitulo("api")).thenReturn(List.of(
+  44-                 tarea(9L, "Documentar la API con Swagger"),
+  45-                 tarea(5L, "Optimizar consultas de la API")));
+  55-     @Test
+  56-     void buscarTareas_sinParametroQ_devuelve400ConMensajeUniforme() throws Exception {
+  57:         when(taskService.buscarPorTitulo(null))
+  58-                 .thenThrow(new TaskValidationException("El parámetro 'q' es obligatorio."));
+  59- 
 
-test/java/com/taskflow/integration/TaskRepositoryPostgresIT.java (5 match(es)):
-  3: import com.taskflow.exception.TaskValidationException;
-  62: class TaskRepositoryPostgresIT {
-  85:     void save_asignaId_generadoPorPostgres() throws TaskValidationException {
-  96:     void findByStatus_filtraCorrecto_enPostgres() throws TaskValidationException {
-  113:     void mapeoDeStatus_sobreviveFlushYClear_enPostgres() throws TaskValidationException {
-
-test/java/com/taskflow/unit/BusquedaTareasServiceTest.java (11 match(es)):
-  3: import com.taskflow.exception.TaskValidationException;
-  34:     void buscarPorTitulo_ordenaPorTituloIgnorandoMayusculas() throws TaskValidationException {
-  37:         when(repository.findByTitleContainingIgnoreCase("api")).thenReturn(List.of(zeta, alfa));
-  43:     void buscarPorTitulo_recortaConsultaAntesDeLlamarAlRepositorio() throws TaskValidationException {
-  44:         when(repository.findByTitleContainingIgnoreCase("api")).thenReturn(List.of());
-  48:         verify(repository).findByTitleContainingIgnoreCase("api");
-  53:         TaskValidationException exception = assertThrows(TaskValidationException.class,
-  57:         verify(repository, never()).findByTitleContainingIgnoreCase(anyString());
-  62:         TaskValidationException exception = assertThrows(TaskValidationException.class,
-  66:         verify(repository, never()).findByTitleContainingIgnoreCase(anyString());
-  69:     private Task tarea(Long id, String titulo) throws TaskValidationException {
-
-test/java/com/taskflow/unit/TaskValidationTest.java (6 match(es)):
-  3: import com.taskflow.exception.TaskValidationException;
-  50:             assertThrows(TaskValidationException.class,
-  60:     @DisplayName("título null → lanza TaskValidationException")
-  61:     void titulo_null_lanzaTaskValidationException() {
-  62:         assertThrows(TaskValidationException.class,
-  74:         assertThrows(TaskValidationException.class,
-
-test/java/com/taskflow/slice/ProjectControllerTest.java (2 match(es)):
-  4: import com.taskflow.exception.TaskValidationException;
-  138:         } catch (TaskValidationException e) {
-
-test/java/com/taskflow/unit/TaskServiceTest.java (5 match(es)):
-  6: import com.taskflow.exception.TaskValidationException;
-  64:         void crear_valida_delegaEnSaveYDevuelveTareaConId() throws TaskValidationException {
-  210:         } catch (TaskValidationException e) {
-  218:         } catch (TaskValidationException e) {
-  226:         } catch (TaskValidationException e) {
-
-test/java/com/taskflow/slice/BusquedaTareasControllerTest.java (3 match(es)):
-  4: import com.taskflow.exception.TaskValidationException;
-  58:                 .thenThrow(new TaskValidationException("El parámetro 'q' es obligatorio."));
-  68:         } catch (TaskValidationException e) {
+test/java/com/taskflow/slice/TaskControllerTest.java (1 match(es)):
+  62- @WebMvcTest(TaskController.class)
+  63- @AutoConfigureMockMvc(addFilters = false)
+  64: class TaskControllerTest {
+  65- 
+  66-     @Autowired
 
 test/java/com/taskflow/unit/ReportServiceTest.java (3 match(es)):
-  3: import com.taskflow.exception.TaskValidationException;
+  62- 
+  63-     @Test
+  64:     void buscarPorTitulo_delegaEnLaDerivedQuery() {
+  65-         List<Task> esperado = List.of(tarea("Documentar la API", TaskStatus.TODO, Priority.MED, 1L));
   66:         when(repo.findByTitleContainingIgnoreCase("api")).thenReturn(esperado);
-  140:         } catch (TaskValidationException e) {
+  67- 
+  68:         assertThat(service.buscarPorTitulo("api")).isEqualTo(esperado);
+  69-     }
+  70- 
 
-test/java/com/taskflow/slice/TaskRepositoryTest.java (11 match(es)):
-  3: import com.taskflow.exception.TaskValidationException;
-  38: class TaskRepositoryTest {
-  54:                                 Long projectId, Long assigneeId, LocalDate due) throws TaskValidationException {
-  62:     void save_asignaIdDesdeLaBaseDeDatos() throws TaskValidationException {
-  77:     void findByStatus_filtraCorrecto() throws TaskValidationException {
-  90:     void findByProjectId_soloLasDelProyecto() throws TaskValidationException {
-  104:     void findByAssigneeIdAndStatus_combinaCriterios() throws TaskValidationException {
-  117:     void countByStatus_yTituloContaining() throws TaskValidationException {
-  124:         assertThat(taskRepository.findByTitleContainingIgnoreCase("api")).hasSize(2);
-  136:     void mapeoDeStatus_sobreviveFlushYClear() throws TaskValidationException {
-  168:     void findByStatus_paraCadaEstado_devuelveSoloEseEstado(TaskStatus status) throws TaskValidationException {
+test/java/com/taskflow/unit/BusquedaTareasServiceTest.java (13 match(es)):
+  32- 
+  33-     @Test
+  34:     void buscarPorTitulo_ordenaPorTituloIgnorandoMayusculas() throws TaskValidationException {
+  35-         Task zeta = tarea(1L, "Zeta de API");
+  36-         Task alfa = tarea(2L, "Alfa de API");
+  37:         when(repository.findByTitleContainingIgnoreCase("api")).thenReturn(List.of(zeta, alfa));
+  38- 
+  39:         assertEquals(List.of(alfa, zeta), service.buscarPorTitulo("api"));
+  40-     }
+  41- 
+  42-     @Test
+  43:     void buscarPorTitulo_recortaConsultaAntesDeLlamarAlRepositorio() throws TaskValidationException {
+  44:         when(repository.findByTitleContainingIgnoreCase("api")).thenReturn(List.of());
+  45- 
+  46:         service.buscarPorTitulo("  api ");
+  47- 
+  48:         verify(repository).findByTitleContainingIgnoreCase("api");
+  49-     }
+  50- 
+  51-     @Test
+  52:     void buscarPorTitulo_null_lanzaValidacionSinConsultarRepositorio() {
+  53-         TaskValidationException exception = assertThrows(TaskValidationException.class,
+  54:                 () -> service.buscarPorTitulo(null));
+  55- 
+  56-         assertEquals("El parámetro 'q' es obligatorio.", exception.getMessage());
+  57:         verify(repository, never()).findByTitleContainingIgnoreCase(anyString());
+  58-     }
+  59- 
+  60-     @Test
+  61:     void buscarPorTitulo_vacioTrasRecortar_lanzaValidacionSinConsultarRepositorio() {
+  62-         TaskValidationException exception = assertThrows(TaskValidationException.class,
+  63:                 () -> service.buscarPorTitulo("   "));
+  64- 
+  65-         assertEquals("El parámetro 'q' es obligatorio.", exception.getMessage());
+  66:         verify(repository, never()).findByTitleContainingIgnoreCase(anyString());
+  67-     }
+  68- 
 
-test/java/com/taskflow/slice/TaskControllerTest.java (5 match(es)):
-  6: import com.taskflow.exception.TaskValidationException;
-  64: class TaskControllerTest {
-  215:         } catch (TaskValidationException e) {
-  223:         } catch (TaskValidationException e) {
-  231:         } catch (TaskValidationException e) {
-
-main/java/com/taskflow/advice/GlobalExceptionHandler.java (7 match(es)):
-  7: import com.taskflow.exception.TaskValidationException;
-  24:  * y la TaskValidationException dando 500.
-  42: public class GlobalExceptionHandler {
-  52:      * dueDate en el pasado al crear). Es la checked TaskValidationException subiendo desde
-  55:     @ExceptionHandler(TaskValidationException.class)
-  56:     public ResponseEntity<ErrorResponse> handleTaskValidation(TaskValidationException ex) {
-  85:      * operación ("no DONE sin assignee"). TaskService.cambiarStatus tradujo la TaskValidationException
-
-main/java/com/taskflow/controller/TaskController.java (5 match(es)):
-  8: import com.taskflow.exception.TaskValidationException;
-  41:  * La checked TaskValidationException se declara con throws y SUBE al GlobalExceptionHandler (que la
-  80:             throws TaskValidationException {
-  118:             throws TaskValidationException {
-  135:             throws TaskValidationException {
-
-main/java/com/taskflow/config/SecurityConfig.java (4 match(es)):
-  24: import org.springframework.security.web.SecurityFilterChain;
-  30:  *   - la SecurityFilterChain por defecto -> nuestra chain con lambda DSL (moderna: el
-  50:      * La SecurityFilterChain. ORDEN de los matchers: de lo específico a lo general, y
-  55:     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-
-main/java/com/taskflow/config/DataSeeder.java (3 match(es)):
-  3: import com.taskflow.exception.TaskValidationException;
-  67:         } catch (TaskValidationException e) {
-  103:     private void sembrarTareas() throws TaskValidationException {
-
-main/java/com/taskflow/exception/TaskStateException.java (2 match(es)):
-  13:  * regla de negocio sigue viviendo en Task.setStatus (que lanza la CHECKED TaskValidationException);
-  14:  * TaskService.cambiarStatus la CAPTURA y la TRADUCE a esta excepción. Así TaskValidationException
-
-main/java/com/taskflow/exception/TaskNotFoundException.java:6:  * A diferencia de TaskValidationException (checked, para reglas de negocio del input),
-
-main/java/com/taskflow/exception/TaskValidationException.java (3 match(es)):
-  4:  * TaskValidationException — excepción CHECKED (extiende Exception) para reglas de
-  12: public class TaskValidationException extends Exception {
-  14:     public TaskValidationException(String mensaje) {
-
-main/java/com/taskflow/mapper/TaskMapper.java (3 match(es)):
-  5: import com.taskflow.exception.TaskValidationException;
-  32:     public static Task aEntidadNueva(TaskRequest req, Long projectId) throws TaskValidationException {
-  44:             throws TaskValidationException {
-
-main/java/com/taskflow/model/Task.java (9 match(es)):
-  3: import com.taskflow.exception.TaskValidationException;
-  109:             throws TaskValidationException {
-  112:             throw new TaskValidationException("El título es obligatorio (no puede ir vacío).");
-  115:             throw new TaskValidationException(
-  121:             throw new TaskValidationException(
-  141:             throws TaskValidationException {
-  143:             throw new TaskValidationException(
-  210:     public void setStatus(TaskStatus status) throws TaskValidationException {
-  212:             throw new TaskValidationException(
-
-main/java/com/taskflow/repository/TaskRepository.java:35:     List<Task> findByTitleContainingIgnoreCase(String fragment);
-
-main/java/com/taskflow/service/ReportService.java (2 match(es)):
-  78:      * derived: el LIKE lo hace la BD (findByTitleContainingIgnoreCase); viajan menos filas que traer todo y filtrar en memoria.
-  81:         return repo.findByTitleContainingIgnoreCase(q);
-
-main/java/com/taskflow/service/TaskOrders.java (2 match(es)):
-  33:     /** POR_TITULO — orden alfabético por título, sin distinguir mayúsculas/minúsculas. */
-  34:     public static final Comparator<Task> POR_TITULO =
-
-main/java/com/taskflow/service/TaskService.java (10 match(es)):
-  6: import com.taskflow.exception.TaskValidationException;
-  26:  *   - cambiarStatus TRADUCE la checked TaskValidationException que lanza setStatus a la unchecked
-  47:     public Task crear(TaskRequest request, Long projectId) throws TaskValidationException {
-  56:     public Task reemplazar(Long id, TaskRequest request) throws TaskValidationException {
-  75:      * la CHECKED TaskValidationException por la regla "no DONE sin assignee". La CAPTURA y la TRADUCE
-  83:         } catch (TaskValidationException e) {
+main/java/com/taskflow/service/TaskService.java (3 match(es)):
+  141- 
+  142-     /** Busca por fragmento de título, recortado y ordenado alfabéticamente. */
   143:     public List<Task> buscarPorTitulo(String q) throws TaskValidationException {
-  146:             throw new TaskValidationException("El parámetro 'q' es obligatorio.");
+  144-         String consulta = q == null ? null : q.strip();
+  145-         if (consulta == null || consulta.isEmpty()) {
+  147-         }
+  148- 
   149:         return repository.findByTitleContainingIgnoreCase(consulta).stream()
   150:                 .sorted(TaskOrders.POR_TITULO)
+  151-                 .toList();
+  152-     }
 
-[cost: 0% used · $0.30 left]
-```
+main/java/com/taskflow/service/TaskOrders.java (2 match(es)):
+  31-                     Comparator.nullsLast(Comparator.naturalOrder()));
+  32- 
+  33:     /** POR_TITULO — orden alfabético por título, sin distinguir mayúsculas/minúsculas. */
+  34:     public static final Comparator<Task> POR_TITULO =
+  35-             Comparator.comparing(Task::getTitle, String.CASE_INSENSITIVE_ORDER);
+  36- 
 
-</details>
+main/java/com/taskflow/service/ReportService.java (4 match(es)):
+  19-  * BD y dónde mandan los streams. Los métodos de consulta llevan un comentario que justifica la
+  20-  * decisión. Tres categorías:
+  21:  *   - DERIVED: el filtro/conteo lo hace la BD y viajan menos filas (buscarPorTitulo, porcentaje...).
+  22-  *   - MIXTO: la BD filtra, el stream ordena porque el orden es regla de DOMINIO, no del dialecto.
+  23-  *   - STREAMS: agrupaciones Map&lt;K, List&lt;Task&gt;&gt; que SQL GROUP BY no devuelve (da conteos);
+  76-     /**
+  77-      * Buscar por título: las tareas cuyo título CONTIENE q, sin distinguir mayúsculas.
+  78:      * derived: el LIKE lo hace la BD (findByTitleContainingIgnoreCase); viajan menos filas que traer todo y filtrar en memoria.
+  79-      */
+  80:     public List<Task> buscarPorTitulo(String q) {
+  81:         return repo.findByTitleContainingIgnoreCase(q);
+  82-     }
+  83- 
 
+main/java/com/taskflow/repository/TaskRepository.java (5 match(es)):
+  33- 
+  34-     /** LIKE case-insensitive: título que CONTIENE el fragmento (la BD hace el filtrado). */
+  35:     List<Task> findByTitleContainingIgnoreCase(String fragment);
+  36- 
+  37-     /** El complemento de findByStatus: todas MENOS las de ese estado (Not). Sirve a "pendientes". */
 
----
+main/java/com/taskflow/controller/TaskController.java (3 match(es)):
+  45- @RestController
+  46- @Tag(name = "Tasks", description = "CRUD de tareas: crear bajo un proyecto, leer, reemplazar, cambiar estado y borrar.")
+  47: public class TaskController {
+  48- 
+  49-     private final TaskService taskService;
+  79-     public List<TaskResponse> searchTasks(@RequestParam(name = "q", required = false) String q)
+  80-             throws TaskValidationException {
+  81:         return taskService.buscarPorTitulo(q).stream().map(TaskMapper::aResponse).toList();
+  82-     }
+  83- 
+  99-     @Operation(summary = "Obtiene una tarea por id",
+  100-             description = "200 con el TaskResponse; 404 uniforme si el id no existe.")
+  101:     @GetMapping("/tasks/{id}")
+  102-     public TaskResponse getTaskPorId(@PathVariable("id") Long id) {
+  103-         Task task = taskService.buscarPorId(id)
 
-<sub>17s</sub>
-
-### `view`
-
-**view the file at C:\\Users\\nbaku\\taskflow-copilot-CSalher\\src\\main\\java\\com\\taskflow\\config\\SecurityConfig.java.**
-
-`C:\Users\nbaku\taskflow-copilot-CSalher\src\main\java\com\taskflow\config\SecurityConfig.java`
-
-<details>
-<summary>165 lines</summary>
-
-```
-package com.taskflow.config;
-
-import com.taskflow.security.JwtAuthenticationFilter;
-import jakarta.servlet.DispatcherType;
-import java.util.List;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.AuthenticationEntryPoint;
-import org.springframework.security.web.access.AccessDeniedHandler;
-import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
-/**
- * SecurityConfig — la configuración de seguridad de la API. Reemplaza CADA default de
- * spring-boot-starter-security:
- *   - la SecurityFilterChain por defecto -> nuestra chain con lambda DSL (moderna: el
- *     WebSecurityConfigurerAdapter MURIÓ en Spring Security 6, los tutoriales viejos no compilan);
- *   - el usuario en memoria -> la tabla users (vía JpaUserDetailsService);
- *   - Basic Auth -> JWT stateless (nuestro JwtAuthenticationFilter).
- *
- * @EnableMethodSecurity habilita @PreAuthorize (la regla de owner en el DELETE de proyectos).
- * Decisión de diseño: reglas por URL para lo GRUESO (aquí) + UN @PreAuthorize para lo DATA-DRIVEN.
- */
-@Configuration
-@EnableWebSecurity
-@EnableMethodSecurity
-public class SecurityConfig {
-
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
-
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
-        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-    }
-
-    /**
-     * La SecurityFilterChain. ORDEN de los matchers: de lo específico a lo general, y
-     * anyRequest().authenticated() SIEMPRE al final (declararlo antes de un permitAll ->
-     * IllegalStateException y la app NI ARRANCA).
-     */
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                // CSRF deshabilitado: protege apps con SESIÓN/cookies (un atacante forja requests que
-                // viajan con tu cookie). Con token en header no hay cookie que forjar. En una app
-                // server-side con sesión NO se deshabilita.
-                .csrf(csrf -> csrf.disable())
-                // CORS ANTES que todo lo demas: sin esto, un frontend servido en otro origen
-                // (localhost:5173, :3000, :4200...) ni siquiera llega. El navegador manda primero
-                // un OPTIONS de preflight, ese OPTIONS no lleva token, cae en
-                // anyRequest().authenticated() -> 401, y el navegador cancela la peticion real.
-                // El sintoma que ve quien programa el front es un error de CORS que no menciona
-                // autenticacion por ningun lado. Con .cors(), Spring Security atiende el preflight
-                // ANTES de la cadena de autenticacion.
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .authorizeHttpRequests(auth -> auth
-                        // ERROR primero, y no es un detalle: cuando Spring no encuentra un handler
-                        // responde 404 y REENVIA a /error. Ese reenvio vuelve a pasar por esta cadena,
-                        // /error no estaba permitido, y el resultado era un 401 "No autenticado" para
-                        // CUALQUIER ruta mal escrita. Quien se equivocaba en una letra de la URL se
-                        // ponia a arreglar su login, que no era el problema. Permitiendo el dispatch
-                        // de ERROR, el codigo real (404) llega intacto al cliente.
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        // La UI estática (index.html, register.html,
-                        // projects.html, project.html, help.html y sus css/js), que vive
-                        // en src/main/resources/static/. Sin esta línea, anyRequest()
-                        // .authenticated() devuelve 401 hasta para "/" y el navegador no
-                        // llega ni a pintar el login: la UI no se puede servir desde aquí.
-                        // Solo GET, y solo la raíz o rutas con extensión — el API no usa
-                        // extensiones, así que no hay forma de que choquen.
-                        .requestMatchers(HttpMethod.GET,
-                                "/", "/*.html", "/css/**", "/js/**", "/favicon.ico").permitAll()
-                        // Público: login/registro y las herramientas de doc/consola.
-                        .requestMatchers("/auth/**").permitAll()
-                        // /info: metadatos del servicio (nombre + versión) — PÚBLICO para el smoke
-                        // test de un despliegue (curl http://<host>:8080/info). Sin esta línea
-                        // heredaría anyRequest().authenticated() -> 401 sin token, y el smoke test
-                        // no podría distinguir "no desplegado" de "desplegado y pidiendo login".
-                        .requestMatchers("/info").permitAll()
-                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/h2-console/**").permitAll()
-                        // Todo lo demás exige autenticación (sin token -> 401).
-                        .anyRequest().authenticated())
-                // Stateless: el servidor no guarda sesión; cada request se autoexplica con su token.
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // Sin este entry point, el anónimo recibiría 403; lo forzamos a 401 JSON (la
-                // distinción 401 vs 403 depende de esto).
-                .exceptionHandling(eh -> eh
-                        .authenticationEntryPoint(restAuthenticationEntryPoint())
-                        .accessDeniedHandler(restAccessDeniedHandler()))
-                // La consola H2 se pinta en un <frame>: permitir same-origin para que no salga en blanco.
-                .headers(h -> h.frameOptions(f -> f.sameOrigin()))
-                // Nuestro filtro JWT ANTES del de user/password: si hay Bearer válido, ya deja autenticado.
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-        return http.build();
-    }
-
-    /**
-     * CORS para frontends servidos en otro origen. Origen abierto A PROPOSITO: cada frontend corre en
-     * su propio puerto (Vite 5173, CRA 3000, Angular 4200...) y mantener una lista de orígenes
-     * sería pelearse con ella a cada cambio.
-     *
-     * allowCredentials queda en FALSE, y por eso "*" es admisible: el token viaja en la cabecera
-     * Authorization, no en una cookie. Si algun dia se pasara a cookies, "*" dejaria de estar
-     * permitido por la propia especificacion y habria que enumerar los origenes.
-     */
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration cfg = new CorsConfiguration();
-        cfg.setAllowedOriginPatterns(List.of("*"));
-        cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        cfg.setAllowedHeaders(List.of("*"));
-        cfg.setAllowCredentials(false);
-        cfg.setMaxAge(3600L);   // el navegador cachea el preflight una hora
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", cfg);
-        return source;
-    }
-
-    /** BCrypt: salt automático + factor de costo. El mismo password da hashes DISTINTOS -> matches(). */
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-
-    /**
-     * AuthenticationManager: Spring lo arma a partir de los
-     * beans presentes (nuestro UserDetailsService + PasswordEncoder) en un DaoAuthenticationProvider.
-     * Lo usa AuthService.login para verificar credenciales.
-     */
-    @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        return config.getAuthenticationManager();
-    }
-
-    /**
-     * Entry point: responde 401 JSON cuando un request SIN autenticación toca un endpoint
-     * protegido. "No sé quién eres" -> 401 (autenticación), distinto del 403 (autorización).
-     */
-    @Bean
-    public AuthenticationEntryPoint restAuthenticationEntryPoint() {
-        return (request, response, authException) -> {
-            response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            response.getWriter().write("{\"status\":401,\"message\":\"No autenticado: falta un token válido.\"}");
-        };
-    }
-
-    /**
-     * Access denied handler: 403 JSON cuando un usuario AUTENTICADO no tiene permiso
-     * (la regla @PreAuthorize del owner al borrar un proyecto ajeno). Distinto del 401.
-     */
-    @Bean
-    public AccessDeniedHandler restAccessDeniedHandler() {
-        return (request, response, ex) -> {
-            response.setStatus(HttpStatus.FORBIDDEN.value());
-            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            response.getWriter().write("{\"status\":403,\"message\":\"Sin permiso para esta operación.\"}");
-        };
-    }
-}
-
+test/java/com/taskflow/slice/TaskRepositoryTest.java (1 match(es)):
+  122- 
+  123-         assertThat(taskRepository.countByStatus(TaskStatus.TODO)).isEqualTo(2);
+  124:         assertThat(taskRepository.findByTitleContainingIgnoreCase("api")).hasSize(2);
+  125-     }
+  126- 
 
 [cost: 1% used · $0.30 left]
 ```
@@ -1264,147 +1319,71 @@ public class SecurityConfig {
 
 ---
 
-<sub>17s</sub>
+<sub>20s</sub>
 
-### `view`
+### `rg`
 
-**view the file at C:\\Users\\nbaku\\taskflow-copilot-CSalher\\src\\main\\java\\com\\taskflow\\advice\\GlobalExceptionHandler.java.**
+**findByTitleContainingIgnoreCase|/tasks/search|api.\*API|API.\*api**
 
-`C:\Users\nbaku\taskflow-copilot-CSalher\src\main\java\com\taskflow\advice\GlobalExceptionHandler.java`
+`"findByTitleContainingIgnoreCase|/tasks/search|api.*API|API.*api" in *.java (src\test)`
 
 <details>
-<summary>117 lines</summary>
+<summary>50 matches</summary>
 
 ```
-package com.taskflow.advice;
+[grep content: 9 matches across 4 file(s) under C:/Users/nbaku/taskflow-copilot-CSalher/src/test/java/com/taskflow; delimited groups]
 
-import com.taskflow.dto.ErrorResponse;
-import com.taskflow.exception.ProjectNotFoundException;
-import com.taskflow.exception.TaskNotFoundException;
-import com.taskflow.exception.TaskStateException;
-import com.taskflow.exception.TaskValidationException;
-import com.taskflow.exception.UsernameAlreadyExistsException;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+unit/BusquedaTareasServiceTest.java (5 match(es)):
+  35-         Task zeta = tarea(1L, "Zeta de API");
+  36-         Task alfa = tarea(2L, "Alfa de API");
+  37:         when(repository.findByTitleContainingIgnoreCase("api")).thenReturn(List.of(zeta, alfa));
+  38- 
+  39-         assertEquals(List.of(alfa, zeta), service.buscarPorTitulo("api"));
+  42-     @Test
+  43-     void buscarPorTitulo_recortaConsultaAntesDeLlamarAlRepositorio() throws TaskValidationException {
+  44:         when(repository.findByTitleContainingIgnoreCase("api")).thenReturn(List.of());
+  45- 
+  46-         service.buscarPorTitulo("  api ");
+  47- 
+  48:         verify(repository).findByTitleContainingIgnoreCase("api");
+  49-     }
+  50- 
+  55- 
+  56-         assertEquals("El parámetro 'q' es obligatorio.", exception.getMessage());
+  57:         verify(repository, never()).findByTitleContainingIgnoreCase(anyString());
+  58-     }
+  59- 
+  64- 
+  65-         assertEquals("El parámetro 'q' es obligatorio.", exception.getMessage());
+  66:         verify(repository, never()).findByTitleContainingIgnoreCase(anyString());
+  67-     }
+  68- 
 
-import java.time.Instant;
-import java.util.List;
+slice/BusquedaTareasControllerTest.java (2 match(es)):
+  45-                 tarea(5L, "Optimizar consultas de la API")));
+  46- 
+  47:         mockMvc.perform(get("/tasks/search").param("q", "api"))
+  48-                 .andExpect(status().isOk())
+  49-                 .andExpect(jsonPath("$[0].id").value(9))
+  58-                 .thenThrow(new TaskValidationException("El parámetro 'q' es obligatorio."));
+  59- 
+  60:         mockMvc.perform(get("/tasks/search"))
+  61-                 .andExpect(status().isBadRequest())
+  62-                 .andExpect(jsonPath("$.message").value("El parámetro 'q' es obligatorio."));
 
-/**
- * GlobalExceptionHandler — el INTERCEPTOR GLOBAL de excepciones de la API. Centraliza en un solo
- * lugar lo que sin él queda disperso: el 404 a mano en cada controller, el 400 default feo de Boot,
- * y la TaskValidationException dando 500.
- *
- * @RestControllerAdvice = @ControllerAdvice + @ResponseBody: cada método devuelve el cuerpo JSON
- * directo. Cada @ExceptionHandler ataja UN tipo (o una lista de tipos) y lo traduce al ErrorResponse
- * uniforme con su status. Spring elige el handler MÁS ESPECÍFICO declarado.
- *
- * Mapa de decisión de status:
- *   400 = el request está mal construido/formato   (Bean Validation, JSON malformado, tipo ilegible)
- *   404 = el recurso no existe
- *   422 = el request es impecable, pero el ESTADO del negocio dice "no" (regla de estado)
- *
- * Lección "el advice tragón": NO declaramos un handler de Exception.class
- * "por si acaso" — se tragaría los 400/404 que Spring ya lanza (HttpMessageNotReadableException,
- * NoResourceFoundException) y los volvería 500. Regla: maneja lo que CONOCES; deja que Spring
- * responda su default para lo que no. Si algún día declaras el genérico, declara TAMBIÉN explícitas
- * las de Spring que te importan (como estas de abajo) y re-prueba los casos de error.
- */
-@RestControllerAdvice
-public class GlobalExceptionHandler {
+slice/TaskRepositoryTest.java (1 match(es)):
+  122- 
+  123-         assertThat(taskRepository.countByStatus(TaskStatus.TODO)).isEqualTo(2);
+  124:         assertThat(taskRepository.findByTitleContainingIgnoreCase("api")).hasSize(2);
+  125-     }
+  126- 
 
-    /** 404 — recurso inexistente. Un solo handler para las dos excepciones de "no encontrado". */
-    @ExceptionHandler({TaskNotFoundException.class, ProjectNotFoundException.class})
-    public ResponseEntity<ErrorResponse> handleNotFound(RuntimeException ex) {
-        return construir(HttpStatus.NOT_FOUND, ex.getMessage(), List.of());
-    }
-
-    /**
-     * 400 — reglas de dominio violadas al CREAR/EDITAR (título fuera de rango, projectId nulo,
-     * dueDate en el pasado al crear). Es la checked TaskValidationException subiendo desde
-     * Task.crear/constructor: aquí es donde "la fecha pasada da 400".
-     */
-    @ExceptionHandler(TaskValidationException.class)
-    public ResponseEntity<ErrorResponse> handleTaskValidation(TaskValidationException ex) {
-        return construir(HttpStatus.BAD_REQUEST, ex.getMessage(), List.of());
-    }
-
-    /**
-     * 400 con DETALLE POR CAMPO — falló @Valid en un @RequestBody (Bean Validation en la frontera).
-     * getFieldErrors() + stream map a "campo: mensaje": el cuerpo default de Boot,
-     * feo y sin detalle, se vuelve una lista accionable de qué campo falló y por qué.
-     */
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleBeanValidation(MethodArgumentNotValidException ex) {
-        List<String> errores = ex.getBindingResult().getFieldErrors().stream()
-                .map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
-                .toList();
-        return construir(HttpStatus.BAD_REQUEST, "La validación de la petición falló.", errores);
-    }
-
-    /**
-     * 400 — JSON malformado o valor ilegible (una coma de más, un enum que no matchea como
-     * {"status":"FINISHED"}). Ocurre en la DESERIALIZACIÓN, ANTES de @Valid: por eso el parseo NUNCA
-     * dispara la validación (parseo != validación). Handler EXPLÍCITO de esta excepción DE Spring.
-     */
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException ex) {
-        return construir(HttpStatus.BAD_REQUEST, "JSON malformado o valor ilegible.", List.of());
-    }
-
-    /**
-     * 422 — el request es sintácticamente impecable, pero el ESTADO del dominio no permite la
-     * operación ("no DONE sin assignee"). TaskService.cambiarStatus tradujo la TaskValidationException
-     * de setStatus a esta TaskStateException. Es la distinción de diseño frente al 400.
-     */
-    @ExceptionHandler(TaskStateException.class)
-    public ResponseEntity<ErrorResponse> handleState(TaskStateException ex) {
-        return construir(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage(), List.of());
-    }
-
-    /**
-     * 409 — username duplicado al registrar. El request es válido, pero choca con el estado
-     * actual del recurso (username único). AuthService.register lanza UsernameAlreadyExistsException.
-     */
-    @ExceptionHandler(UsernameAlreadyExistsException.class)
-    public ResponseEntity<ErrorResponse> handleUsernameExists(UsernameAlreadyExistsException ex) {
-        return construir(HttpStatus.CONFLICT, ex.getMessage(), List.of());
-    }
-
-    /**
-     * 401 — credenciales inválidas en el login. El AuthenticationManager lanza
-     * BadCredentialsException DENTRO del controller /auth/login (endpoint público), así que SÍ llega
-     * al advice (contraste con las excepciones del filtro JWT, que corren antes del DispatcherServlet
-     * y este advice NO ve). No se filtra si falló el usuario o el password: mensaje genérico a propósito.
-     */
-    @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException ex) {
-        return construir(HttpStatus.UNAUTHORIZED, "Credenciales inválidas.", List.of());
-    }
-
-    /**
-     * 400 para un path variable de tipo ilegible: GET /tasks/abc (id no numérico) sin este handler da
-     * un 400 default sin cuerpo uniforme; aquí lo unificamos al ErrorResponse.
-     */
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        return construir(HttpStatus.BAD_REQUEST,
-                "El parámetro '" + ex.getName() + "' tiene un valor ilegible.", List.of());
-    }
-
-    /** Fábrica del cuerpo uniforme: mismo formato para todos los status. */
-    private ResponseEntity<ErrorResponse> construir(HttpStatus status, String message, List<String> errors) {
-        ErrorResponse cuerpo = new ErrorResponse(Instant.now(), status.value(), message, errors);
-        return ResponseEntity.status(status).body(cuerpo);
-    }
-}
-
+unit/ReportServiceTest.java (1 match(es)):
+  64-     void buscarPorTitulo_delegaEnLaDerivedQuery() {
+  65-         List<Task> esperado = List.of(tarea("Documentar la API", TaskStatus.TODO, Priority.MED, 1L));
+  66:         when(repo.findByTitleContainingIgnoreCase("api")).thenReturn(esperado);
+  67- 
+  68-         assertThat(service.buscarPorTitulo("api")).isEqualTo(esperado);
 
 [cost: 1% used · $0.30 left]
 ```
@@ -1414,231 +1393,17 @@ public class GlobalExceptionHandler {
 
 ---
 
-<sub>17s</sub>
-
-### `view`
-
-**view the file at C:\\Users\\nbaku\\taskflow-copilot-CSalher\\src\\main\\java\\com\\taskflow\\service\\TaskOrders.java.**
-
-`C:\Users\nbaku\taskflow-copilot-CSalher\src\main\java\com\taskflow\service\TaskOrders.java`
-
-<details>
-<summary>46 lines</summary>
-
-```
-package com.taskflow.service;
-
-import com.taskflow.model.Task;
-
-import java.util.Comparator;
-
-/**
- * TaskOrders — catálogo de ESTRATEGIAS de ordenamiento de tareas (patrón Strategy).
- *
- * Cada constante es una estrategia empaquetada como VALOR (un {@link Comparator}) que se PASA a
- * quien ordena (el contexto: {@code sorted(...)} de los streams). Todo Comparator es ya una
- * estrategia aunque no se le llame así, y sort/sorted es el contexto que la recibe sin saber cuál
- * le tocó. Aquí les damos NOMBRE y las juntamos en un solo lugar reutilizable.
- *
- * {@code TaskService.listar()} de la API ordena con POR_URGENCIA.
- *
- * Clase de utilidades: constructor privado (no se instancia — solo se usan sus constantes).
- */
-public final class TaskOrders {
-
-    private TaskOrders() {
-        // no instanciable: es un catálogo de constantes
-    }
-
-    /**
-     * POR_FECHA — la estrategia básica: dueDate ascendente, con las tareas SIN fecha
-     * (dueDate null) al FINAL. nullsLast evita el NullPointerException al comparar una fecha null.
-     */
-    public static final Comparator<Task> POR_FECHA =
-            Comparator.comparing(Task::getDueDate,
-                    Comparator.nullsLast(Comparator.naturalOrder()));
-
-    /** POR_TITULO — orden alfabético por título, sin distinguir mayúsculas/minúsculas. */
-    public static final Comparator<Task> POR_TITULO =
-            Comparator.comparing(Task::getTitle, String.CASE_INSENSITIVE_ORDER);
-
-    /**
-     * POR_URGENCIA — la estrategia compuesta, encadenando comparing/thenComparing:
-     *   1) las VENCIDAS primero (estaVencida() == true antes que false),
-     *   2) a igualdad, prioridad de mayor a menor (HIGH -> MED -> LOW),
-     *   3) a igualdad, dueDate ascendente con las sin fecha al final.
-     *
-     * Detalle: el orden natural del enum Priority es LOW, MED, HIGH (LOW el menor); por eso
-     * reverseOrder() deja HIGH primero. Y reverseOrder() sobre el boolean de estaVencida() deja
-     * el true (vencida) antes que el false.
-     */
-    public static final Comparator<Task> POR_URGENCIA =
-            Comparator.comparing(Task::estaVencida, Comparator.reverseOrder())
-                    .thenComparing(Task::getPriority, Comparator.reverseOrder())
-                    .thenComparing(Task::getDueDate,
-                            Comparator.nullsLast(Comparator.naturalOrder()));
-}
-
-
-[cost: 1% used · $0.30 left]
-```
-
-</details>
-
-
----
-
-<sub>17s</sub>
-
-### `view`
-
-**view the file at C:\\Users\\nbaku\\taskflow-copilot-CSalher\\src\\main\\java\\com\\taskflow\\repository\\TaskRepository.java.**
-
-`C:\Users\nbaku\taskflow-copilot-CSalher\src\main\java\com\taskflow\repository\TaskRepository.java`
-
-<details>
-<summary>34 lines</summary>
-
-```
-package com.taskflow.repository;
-
-import com.taskflow.model.Task;
-import com.taskflow.model.TaskStatus;
-import org.springframework.data.jpa.repository.JpaRepository;
-
-import java.util.List;
-
-/**
- * TaskRepository — extiende JpaRepository&lt;Task, Long&gt;: save/findById/findAll/deleteById VIENEN
- * GRATIS (+ count/existsById/etc.). NO se implementa nadie: un PROXY de runtime lo hace (la misma
- * "magia" de la inyección de dependencias).
- *
- * La paga de programar contra una interfaz: TaskService/ReportService dependen de ESTE contrato, y
- * sus firmas (Optional&lt;Task&gt; findById, void deleteById) son las de Spring Data. Si cambiara la
- * implementación, el servicio no se tocaría: depende de la interfaz, no de JPA.
- *
- * DERIVED QUERIES: el NOMBRE del método es la query. Gramática findBy + propiedad + And/Not/
- * Containing/IgnoreCase/OrderBy, y countBy. Se validan AL ARRANCAR: un nombre con una propiedad que
- * no existe (p.ej. findByEstado) lanza QueryCreationException y la app NO levanta — error de arranque,
- * no de runtime. Estas seis se prueban en TaskRepositoryTest (@DataJpaTest).
- */
-public interface TaskRepository extends JpaRepository<Task, Long> {
-
-    /** Tareas en un estado dado (hoy la usan los tests; queda para vistas por estado). */
-    List<Task> findByStatus(TaskStatus status);
-
-    /** Tareas de un proyecto (por la columna project_id). La consume ProjectService.tareasDe. */
-    List<Task> findByProjectId(Long projectId);
-
-    /** Combina dos criterios con And: tareas de un asignado en un estado. */
-    List<Task> findByAssigneeIdAndStatus(Long assigneeId, TaskStatus status);
-
-    /** LIKE case-insensitive: título que CONTIENE el fragmento (la BD hace el filtrado). */
-    List<Task> findByTitleContainingIgnoreCase(String fragment);
-
-    /** El complemento de findByStatus: todas MENOS las de ese estado (Not). Sirve a "pendientes". */
-    List<Task> findByStatusNot(TaskStatus status);
-
-    /** Cuenta en la BD (no trae filas para contarlas): conteo por estado. */
-    long countByStatus(TaskStatus status);
-}
-
-
-[cost: 1% used · $0.30 left]
-```
-
-</details>
-
-
----
-
-<sub>17s</sub>
-
-### `view`
-
-**view the file at C:\\Users\\nbaku\\taskflow-copilot-CSalher\\src\\main\\java\\com\\taskflow\\mapper\\TaskMapper.java.**
-
-`C:\Users\nbaku\taskflow-copilot-CSalher\src\main\java\com\taskflow\mapper\TaskMapper.java`
-
-<details>
-<summary>49 lines</summary>
-
-```
-package com.taskflow.mapper;
-
-import com.taskflow.dto.TaskRequest;
-import com.taskflow.dto.TaskResponse;
-import com.taskflow.exception.TaskValidationException;
-import com.taskflow.model.Task;
-import com.taskflow.model.TaskStatus;
-
-/**
- * TaskMapper — el puente entre el CONTRATO (DTOs) y el DOMINIO (entidad Task). Mapeo A MANO con
- * métodos estáticos: barato, visible y testeable. Es una clase de utilidades — constructor privado,
- * no se instancia.
- *
- * Alternativa: MapStruct automatiza este mapeo en el mundo real; aquí se hace a mano para
- * ENTENDER el costo antes de esconderlo detrás de una librería.
- *
- * Nota clave "crear vs rehidratar": aEntidadNueva pasa por la FACTORY Task.crear
- * (aplica "dueDate no en el pasado"); aReemplazo pasa por el CONSTRUCTOR de rehidratación (permite
- * editar una tarea vieja con fecha ya pasada).
- */
-public final class TaskMapper {
-
-    private TaskMapper() {
-        // no instanciable
-    }
-
-    /**
-     * POST: DTO de entrada + projectId del PATH -> entidad NUEVA por la factory de negocio.
-     * Task.crear fija status=TODO e id=null, y aplica la regla temporal de dueDate. Firma:
-     * crear(title, description, priority, dueDate, projectId, assigneeId).
-     */
-    public static Task aEntidadNueva(TaskRequest req, Long projectId) throws TaskValidationException {
-        return Task.crear(req.title(), req.description(), req.priority(),
-                req.dueDate(), projectId, req.assigneeId());
-    }
-
-    /**
-     * PUT (reemplazo COMPLETO): DTO de entrada + el estado y el proyecto ACTUALES -> entidad
-     * rehidratada con el MISMO id. Conservamos id, status y projectId (el cliente no los toca por
-     * PUT); el resto (title, description, priority, assigneeId, dueDate) viene del request. El
-     * constructor de rehidratación valida las invariantes (título, projectId) sin la regla temporal.
-     */
-    public static Task aReemplazo(Long id, TaskStatus statusActual, Long projectIdActual, TaskRequest req)
-            throws TaskValidationException {
-        return new Task(id, req.title(), req.description(), statusActual, req.priority(),
-                projectIdActual, req.assigneeId(), req.dueDate());
-    }
-
-    /** Entidad -> DTO de salida (los 8 campos). La entidad Task NO cruza el controller: cruza esto. */
-    public static TaskResponse aResponse(Task t) {
-        return new TaskResponse(t.getId(), t.getTitle(), t.getDescription(), t.getStatus(),
-                t.getPriority(), t.getProjectId(), t.getAssigneeId(), t.getDueDate());
-    }
-}
-
-
-[cost: 1% used · $0.30 left]
-```
-
-</details>
-
-
----
-
-<sub>35s</sub>
+<sub>29s</sub>
 
 ### Copilot
 
 | # | Gravedad | Archivo:línea | Punto de la checklist | Qué pasa | Qué harías |
 |---|---|---|---|---|---|
-| 1 | Sugerencia | `BusquedaTareasControllerTest.java:42–64` | Tests que prueban algo | Los tests nuevos cubren los dos casos requeridos, pero no verifican algunos resultados esperados adicionales. | Añadir pruebas para búsqueda sin coincidencias, `q=API`, `q` con espacios y petición sin token. |
+| 1 | Sugerencia | `BusquedaTareasControllerTest.java:47` | Tests que prueban algo | El slice cubre una búsqueda con coincidencias y el caso sin `q`, pero no verifica los ejemplos `q=API`, resultados vacíos (`200 []`) ni la respuesta sin token (`401`). | Añadir pruebas para esos casos; no cambia el veredicto porque la implementación coincide con el contrato y los tests requeridos están presentes. |
 
-**Casos sin test:** `q=API` devuelve `[9, 5]`; `q=zzz` devuelve `[]`; `q=%20%20` responde 400; sin token responde 401.
+**Casos sin test:** `q=API` en el endpoint; búsqueda sin coincidencias con respuesta `200 []`; petición sin token con respuesta `401`.
 
-El alcance, el contrato, la reutilización del repositorio y del comparador, y las convenciones cumplen la especificación. No se modifican tests existentes ni `SecurityConfig`; no veo comentarios incorrectos.
+Verifiqué el diff completo y las versiones actuales de los archivos afectados: el alcance coincide con la especificación, no se modifican tests existentes, se reutilizan la consulta del repositorio y `TaskOrders.POR_TITULO`, y el endpoint mapea a `TaskResponse` y propaga la validación para el 400 uniforme.
 
 Veredicto: APROBADO
 
