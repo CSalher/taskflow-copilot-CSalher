@@ -33,7 +33,7 @@ class BusquedaTareasServiceTest {
     @Test
     void buscarPorTitulo_ordenaPorTituloIgnorandoMayusculas() throws TaskValidationException {
         Task zeta = tarea(1L, "Zeta de API");
-        Task alfa = tarea(2L, "Alfa de API");
+        Task alfa = tarea(2L, "alfa de API");
         when(repository.findByTitleContainingIgnoreCase("api")).thenReturn(List.of(zeta, alfa));
 
         assertEquals(List.of(alfa, zeta), service.buscarPorTitulo("api"));
